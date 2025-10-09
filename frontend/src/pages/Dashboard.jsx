@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { getApiBase, health } from "../api.js";
 
-/* ---------- format helpers ---------- */
+
 const pct = (v) => (v == null ? "—" : (v * 100).toFixed(1) + "%");
 const num = (v) => (v == null ? "—" : new Intl.NumberFormat().format(v));
 const when = (ts) => (ts ? new Date(ts).toLocaleString() : "—");
 const baseShort = (s = "") => s.replace(/^https?:\/\//, "");
 
-/* ---------- tiny charts (pure SVG, no libs) ---------- */
+
 function LineChart({ series = [], w = 520, h = 140, stroke = "#2563eb", fill = "rgba(37,99,235,.12)" }) {
   if (!series.length) return <div className="text-xs text-gray-500">No data yet</div>;
   const minY = Math.min(...series, 0);
@@ -19,7 +19,6 @@ function LineChart({ series = [], w = 520, h = 140, stroke = "#2563eb", fill = "
   const last = series.at(-1);
   return (
     <svg width={w} height={h} className="block">
-      {/* grid */}
       {[0.25,0.5,0.75].map((g,i)=>(
         <line key={i} x1="12" x2={w-12} y1={py(minY + (maxY-minY)*g)} y2={py(minY + (maxY-minY)*g)} stroke="rgba(2,6,23,.08)" />
       ))}
@@ -39,7 +38,6 @@ function BarChart({ series = [], w = 520, h = 140, barColor = "#10b981" }) {
   const gap = Math.max(4, Math.floor(bw * 0.5));
   return (
     <svg width={w} height={h} className="block">
-      {/* grid */}
       {[0.25,0.5,0.75].map((g,i)=>(
         <line key={i} x1={pad} x2={w-pad} y1={pad + innerH*(1-g)} y2={pad + innerH*(1-g)} stroke="rgba(2,6,23,.08)" />
       ))}
@@ -55,22 +53,18 @@ function BarChart({ series = [], w = 520, h = 140, barColor = "#10b981" }) {
   );
 }
 
-/* ---------- skeleton ---------- */
 function Skeleton({ className = "" }) {
   return <div className={`animate-pulse bg-gray-200/70 rounded ${className}`} />;
 }
 
 
-// 🔁 DROP-IN 1 — Add this to the TOP of src/pages/Dashboard.jsx (above `export default function Dashboard()`)
-// MultiLineGraph: pure SVG multiline graph for accuracy (A) and F1 (B)
-
 function MultiLineGraph({
-  seriesA = [],           // accuracy (0–1)
-  seriesB = [],           // f1 (0–1)
+  seriesA = [],           
+  seriesB = [],           
   w = 860,
   h = 260,
-  colorA = "#2563eb",     // blue
-  colorB = "#f59e0b"      // amber
+  colorA = "#2563eb",     
+  colorB = "#f59e0b"      
 }) {
   const pad = { top: 16, right: 16, bottom: 28, left: 36 };
   const innerW = w - pad.left - pad.right;
@@ -121,21 +115,21 @@ function MultiLineGraph({
       <line x1={pad.left} x2={pad.left} y1={pad.top} y2={pad.top + innerH} stroke="#cbd5e1" />
       <line x1={pad.left} x2={pad.left + innerW} y1={pad.top + innerH} y2={pad.top + innerH} stroke="#cbd5e1" />
 
-      {/* soft fills */}
+      
       <path d={`${pathD(seriesA)} L ${pad.left + innerW},${pad.top + innerH} L ${pad.left},${pad.top + innerH} Z`}
             fill="rgba(37,99,235,.10)" />
       <path d={`${pathD(seriesB)} L ${pad.left + innerW},${pad.top + innerH} L ${pad.left},${pad.top + innerH} Z`}
             fill="rgba(245,158,11,.10)" />
 
-      {/* lines */}
+      
       <path d={pathD(seriesA)} stroke={colorA} strokeWidth="2.5" fill="none" />
       <path d={pathD(seriesB)} stroke={colorB} strokeWidth="2.5" fill="none" />
 
-      {/* last points */}
+      
       {seriesA.length > 0 && <circle cx={scaleX(seriesA.length - 1)} cy={scaleY(seriesA.at(-1))} r="3.5" fill={colorA} />}
       {seriesB.length > 0 && <circle cx={scaleX(seriesB.length - 1)} cy={scaleY(seriesB.at(-1))} r="3.5" fill={colorB} />}
 
-      {/* legend */}
+      
       <g>
         <rect x={pad.left + 8} y={pad.top + 8} width="10" height="10" rx="2" fill={colorA} />
         <text x={pad.left + 24} y={pad.top + 16} fontSize="11" fill="#0f172a">Accuracy</text>
@@ -150,21 +144,17 @@ function MultiLineGraph({
 export default function Dashboard() {
   const [apiBase] = useState(getApiBase());
 
-  // backend status
   const [online, setOnline] = useState(false);
   const [modelReady, setModelReady] = useState(false);
   const [latency, setLatency] = useState(null);
   const [loadingHealth, setLoadingHealth] = useState(true);
   const [healthErr, setHealthErr] = useState("");
 
-  // recent training data
-  const [lastTrain, setLastTrain] = useState(null);   // { accuracy, f1, samples, ts }
-  const [trainHist, setTrainHist] = useState([]);     // [{ ts, accuracy, f1 }]
+  const [lastTrain, setLastTrain] = useState(null);   
+  const [trainHist, setTrainHist] = useState([]);    
 
-  // recent predictions
   const [preds, setPreds] = useState([]);
 
-  // load localStorage
   function loadLocal() {
     try {
       setLastTrain(JSON.parse(localStorage.getItem("last-metrics") || "null"));
@@ -207,39 +197,15 @@ export default function Dashboard() {
     return () => clearInterval(id);
   }, []);
 
-  // series
   const accSeries = useMemo(() => trainHist.map((x) => x.accuracy), [trainHist]);
   const f1Series  = useMemo(() => trainHist.map((x) => x.f1), [trainHist]);
   const last12Acc = useMemo(() => accSeries.slice(-12), [accSeries]);
 
   return (
     <div className="space-y-6">
-      {/* header band */}
-      {/* <div className="rounded-2xl border bg-white p-5 flex items-center justify-between">
-        <div>
-          <div className="text-sm font-semibold">Dashboard</div>
-          <div className="text-xs text-gray-500">Training metrics, trends, and latest predictions</div>
-        </div>
-        <div className="flex items-center gap-2">
-          {loadingHealth ? (
-            <Skeleton className="h-6 w-28" />
-          ) : (
-            <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs border
-              ${online ? "bg-green-50 text-green-700 border-green-200" : "bg-red-50 text-red-700 border-red-200"}`}>
-              <span className={`h-2 w-2 rounded-full ${online ? "bg-green-500" : "bg-red-500"}`} />
-              {online ? "Gateway Online" : "Gateway Offline"}
-              {latency != null && <span className="text-gray-500">• {latency} ms</span>}
-            </span>
-          )}
-          <button onClick={loadHealth} className="rounded-lg border px-3 py-1.5 text-xs hover:bg-gray-50" title="Refresh">
-            Refresh
-          </button>
-        </div>
-      </div> */}
 
-      {/* tiles — colored, responsive, no overflow */}
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
-        {/* Gateway */}
+        
         <div className={`rounded-2xl p-4 shadow-sm hover:shadow transition min-h-[110px]
             ${online ? "bg-gradient-to-br from-emerald-50 to-white border border-emerald-200" : "bg-gradient-to-br from-rose-50 to-white border border-rose-200"}`}>
           <div className="text-[11px] uppercase tracking-wide text-gray-600">Gateway</div>
@@ -249,7 +215,6 @@ export default function Dashboard() {
           <div className="text-xs mt-1 text-gray-500">{latency != null ? `${latency} ms` : "—"}</div>
         </div>
 
-        {/* Model */}
         <div className={`rounded-2xl p-4 shadow-sm hover:shadow transition min-h-[110px]
             ${modelReady ? "bg-gradient-to-br from-sky-50 to-white border border-sky-200" : "bg-gradient-to-br from-amber-50 to-white border border-amber-200"}`}>
           <div className="text-[11px] uppercase tracking-wide text-gray-600">Model</div>
@@ -261,38 +226,31 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Accuracy */}
         <div className="rounded-2xl p-4 shadow-sm hover:shadow transition min-h-[110px] bg-gradient-to-br from-indigo-50 to-white border border-indigo-200">
           <div className="text-[11px] uppercase tracking-wide text-gray-600">Accuracy</div>
           <div className="mt-1 font-extrabold text-3xl leading-tight text-indigo-700">{pct(lastTrain?.accuracy)}</div>
           <div className="text-xs mt-1 text-gray-500">From last training run</div>
         </div>
 
-        {/* F1 */}
         <div className="rounded-2xl p-4 shadow-sm hover:shadow transition min-h-[110px] bg-gradient-to-br from-amber-50 to-white border border-amber-200">
           <div className="text-[11px] uppercase tracking-wide text-gray-600">F1 Score</div>
           <div className="mt-1 font-extrabold text-3xl leading-tight text-amber-700">{pct(lastTrain?.f1)}</div>
           <div className="text-xs mt-1 text-gray-500">From last training run</div>
         </div>
 
-        {/* Samples */}
         <div className="rounded-2xl p-4 shadow-sm hover:shadow transition min-h-[110px] bg-gradient-to-br from-violet-50 to-white border border-violet-200">
           <div className="text-[11px] uppercase tracking-wide text-gray-600">Samples</div>
           <div className="mt-1 font-extrabold text-3xl leading-tight text-violet-700">{num(lastTrain?.samples)}</div>
           <div className="text-xs mt-1 text-gray-500">Rows used at training</div>
         </div>
 
-        {/* API Base */}
         <div className="rounded-2xl p-4 shadow-sm hover:shadow transition min-h-[110px] bg-white border border-slate-200">
           <div className="text-[11px] uppercase tracking-wide text-gray-600">API Base</div>
           <div className="mt-1 font-semibold text-xl leading-tight break-all text-slate-800">{baseShort(apiBase)}</div>
           <div className="text-xs mt-1 text-gray-500">Settings → change</div>
         </div>
       </div>
-
-      {/* charts row */}
       
-
 <div className="rounded-2xl border bg-white p-5">
   <div className="flex items-center justify-between mb-2">
     <h3 className="text-sm font-semibold">Model Performance (Runs)</h3>
@@ -338,8 +296,6 @@ export default function Dashboard() {
   )}
 </div>
 
-
-      {/* recent training runs */}
       <div className="rounded-2xl border bg-white p-5">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold">Recent Training Runs</h3>
@@ -405,7 +361,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* recent predictions */}
       <div className="rounded-2xl border bg-white p-5">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold">Recent Predictions</h3>

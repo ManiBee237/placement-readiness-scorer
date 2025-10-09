@@ -4,15 +4,15 @@ import { getApiBase, health } from "../api.js";
 export default function Settings() {
   const [apiBase, setApiBase] = useState(getApiBase());
   const [testing, setTesting] = useState(false);
-  const [online, setOnline] = useState(null);       // true/false/null
+  const [online, setOnline] = useState(null);        
   const [modelReady, setModelReady] = useState(false);
   const [latency, setLatency] = useState(null);
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    // auto-test once on mount
+    
     doTest();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, []);
 
   function save() {
@@ -29,8 +29,6 @@ export default function Settings() {
     setLatency(null);
     const started = performance.now();
     try {
-      // use health() which reads getApiBase() (already set in localStorage)
-      // temporarily override for this test without committing:
       const url = (apiBase.replace(/\/$/, "") + "/health");
       const r = await fetch(url);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -111,7 +109,6 @@ export default function Settings() {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      {/* API Base */}
       <div className="rounded-2xl border bg-white p-5">
         <div className="text-sm font-semibold mb-2">API Base URL</div>
         <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto] items-center">
@@ -143,7 +140,6 @@ export default function Settings() {
         {msg && <div className="mt-3 text-xs text-gray-600">{msg}</div>}
       </div>
 
-      {/* Data controls */}
       <div className="rounded-2xl border bg-white p-5 space-y-4">
         <div className="text-sm font-semibold">Data Management</div>
 
@@ -174,7 +170,6 @@ export default function Settings() {
         </div>
       </div>
 
-      {/* About */}
       <div className="rounded-2xl border bg-white p-5">
         <div className="text-sm font-semibold mb-1">About</div>
         <div className="text-sm text-gray-600">

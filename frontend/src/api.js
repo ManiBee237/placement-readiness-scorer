@@ -1,18 +1,15 @@
-// src/api.js
 export function getApiBase() {
   return localStorage.getItem("api-base") || "http://localhost:5000/api";
 }
 
-// Lightweight connectivity probe used by the topbar
 export async function ping(signal) {
-  // Try gateway root (/) first (works if your gateway has app.get("/") handler)
+  
   const root = getApiBase().replace(/\/api$/, "/");
   try {
     const r = await fetch(root, { signal });
     if (r.ok) return true;
   } catch (_) {}
 
-  // Fallback to /api/health
   try {
     const r2 = await fetch(`${getApiBase()}/health`, { signal });
     return r2.ok;
@@ -24,7 +21,7 @@ export async function ping(signal) {
 export async function health() {
   const r = await fetch(`${getApiBase()}/health`);
   if (!r.ok) throw new Error("Health check failed");
-  return r.json(); // expects { ok: true, ml: { modelReady: boolean } }
+  return r.json(); 
 }
 
 export async function trainCSV(file, testSize = 0.2) {

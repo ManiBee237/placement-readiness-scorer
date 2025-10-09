@@ -25,7 +25,7 @@ export default function Predict() {
   const [form, setForm] = useState(INIT);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [out, setOut] = useState(null); // { proba, label }
+  const [out, setOut] = useState(null); 
 
   const upd = (k, v) => setForm(s => ({ ...s, [k]: v === "" ? "" : Number(v) }));
 
@@ -56,7 +56,6 @@ export default function Predict() {
       const r = await predictOne(payload);
       setOut(r);
 
-      // persist recent prediction history for Dashboard
       const now = Date.now();
       const rec = { ts: now, proba: r.proba, label: r.label, ...payload };
       const arr = JSON.parse(localStorage.getItem("predictions") || "[]");
@@ -108,7 +107,6 @@ export default function Predict() {
 
   return (
     <div className="space-y-6">
-      {/* header */}
       <div className="rounded-2xl border bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -123,11 +121,10 @@ export default function Predict() {
         </div>
       </div>
 
-      {/* inputs + result */}
       <div className="grid lg:grid-cols-2 gap-6">
-        {/* inputs column */}
+        
         <div className="rounded-2xl border bg-white p-5 space-y-5">
-          {/* academic row */}
+          
           <div>
             <div className="text-xs uppercase tracking-wide text-gray-500 mb-2">Academics</div>
             <div className="grid sm:grid-cols-2 gap-4">
@@ -137,7 +134,6 @@ export default function Predict() {
             </div>
           </div>
 
-          {/* scores row */}
           <div>
             <div className="text-xs uppercase tracking-wide text-gray-500 mb-2">Scores (0–100)</div>
             <div className="grid sm:grid-cols-2 gap-4">
@@ -147,7 +143,6 @@ export default function Predict() {
             </div>
           </div>
 
-          {/* threshold */}
           <div>
             <div className="text-xs uppercase tracking-wide text-gray-500 mb-2">Decision Threshold</div>
             <div className="flex items-center gap-3">
@@ -173,7 +168,6 @@ export default function Predict() {
             <div className="text-xs text-gray-500 mt-1">Higher threshold → more conservative “Likely Placed” decisions.</div>
           </div>
 
-          {/* actions */}
           <div className="flex flex-wrap gap-2">
             <button
               onClick={submit}
@@ -186,13 +180,11 @@ export default function Predict() {
           {err && <div className="rounded-xl border bg-red-50 border-red-200 text-red-700 p-3 text-sm">{err}</div>}
         </div>
 
-        {/* result column */}
         <div className="rounded-2xl border bg-white p-5">
           {!out ? (
             <div className="text-sm text-gray-500">Run a prediction to see probability, label, and suggestions.</div>
           ) : (
             <div className="grid gap-5">
-              {/* donut graph + headline */}
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="rounded-2xl border p-4">
                   <Donut value={out.proba} />
@@ -210,7 +202,6 @@ export default function Predict() {
                 </div>
               </div>
 
-              {/* key drivers (simple heuristics) */}
               <div className="rounded-2xl border p-4">
                 <div className="text-sm font-semibold mb-2">Suggestions</div>
                 <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">
@@ -222,7 +213,6 @@ export default function Predict() {
                 </ul>
               </div>
 
-              {/* echo inputs */}
               <div className="rounded-2xl border p-4">
                 <div className="text-sm font-semibold mb-2">Inputs used</div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
@@ -242,7 +232,6 @@ export default function Predict() {
   );
 }
 
-/* ---------- subcomponents ---------- */
 
 function FieldNumber({ label, value, onChange, range }) {
   const [min, max, step] = range;
@@ -283,7 +272,6 @@ function Echo({ label, v }) {
   );
 }
 
-// Simple donut gauge (no libs)
 function Donut({ value = 0 }) {
   const pct = Math.max(0, Math.min(1, Number(value) || 0));
   const size = 140;

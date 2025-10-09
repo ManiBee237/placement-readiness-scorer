@@ -1,15 +1,13 @@
-// TOP of file
 import express from "express";
 import cors from "cors";
 import multer from "multer";
-import fetch, { FormData, Blob } from "node-fetch"; // <-- add this for Node < 18
+import fetch, { FormData, Blob } from "node-fetch"; 
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 const upload = multer();
 
-// helpful root and health
 app.get("/", (_req, res) => res.json({ ok: true, service: "gateway" }));
 
 const ML_BASE = process.env.ML_BASE || "http://localhost:8001";

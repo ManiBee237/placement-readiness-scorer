@@ -1,22 +1,19 @@
 @import "tailwindcss";
 
-/* Brand tokens (Office theme) */
 :root{
-  --brand-ink: #0f172a;          /* slate-900 for text */
-  --brand-primary: #134686;      /* office blue */
-  --brand-primary-600: #0f3a6f;  /* darker hover */
-  --brand-accent: #FEB21A;       /* warm accent */
-  --brand-surface: #ffffff;      /* cards */
-  --brand-muted: #f4f6fb;        /* soft bg */
-  --brand-border: #e5e7eb;       /* borders */
+  --brand-ink: #0f172a;          
+  --brand-primary: #134686;      
+  --brand-primary-600: #0f3a6f;  
+  --brand-accent: #FEB21A;       
+  --brand-surface: #ffffff;      
+  --brand-muted: #f4f6fb;        
+  --brand-border: #e5e7eb;       
 }
 
-/* Subtle gradient used behind the topbar */
 .office-gradient {
   background: linear-gradient(90deg, rgba(19,70,134,0.95) 0%, rgba(19,70,134,0.85) 60%, rgba(254,178,26,0.85) 100%);
 }
 
-/* Smooth underline animation for active tab */
 .nav-btn {
   position: relative;
 }
@@ -34,7 +31,6 @@
   transform: scaleX(1);
 }
 
-/* Small utility for focus ring */
 .focus-ring {
   @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
   --tw-ring-color: var(--brand-accent);

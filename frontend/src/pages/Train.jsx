@@ -17,10 +17,10 @@ export default function Train() {
   const [err, setErr] = useState("");
   const [okMsg, setOkMsg] = useState("");
   const [testSize, setTestSize] = useState(0.2);
-  const [res, setRes] = useState(null); // training response
-  const [preview, setPreview] = useState({ headers: [], rows: [] }); // small CSV preview
+  const [res, setRes] = useState(null);  
+  const [preview, setPreview] = useState({ headers: [], rows: [] }); 
 
-  // --- CSV helpers ---
+  
   async function readFileText(f) {
     return new Promise((resolve, reject) => {
       const fr = new FileReader();
@@ -64,7 +64,7 @@ export default function Train() {
     return { ones, zeros, p1, p0 };
   }, [preview]);
 
-  // --- drag & drop ---
+  
   function onDrop(e) {
     e.preventDefault();
     const f = e.dataTransfer.files?.[0];
@@ -89,7 +89,6 @@ export default function Train() {
     }
   }
 
-  // --- train flow ---
   async function doTrain() {
     if (!file) return;
     setBusy(true);
@@ -100,7 +99,6 @@ export default function Train() {
       const out = await trainCSV(file, testSize);
       setRes(out);
 
-      // persist for Dashboard
       const now = Date.now();
       const last = {
         ...out.metrics,
@@ -130,7 +128,6 @@ export default function Train() {
 
   return (
     <div className="space-y-6">
-      {/* Controls */}
       <div className="rounded-2xl border bg-white p-5">
         <div className="grid gap-4 md:grid-cols-2">
           <div>
@@ -166,7 +163,6 @@ export default function Train() {
         </div>
       </div>
 
-      {/* Upload */}
       <div
         onDrop={onDrop}
         onDragOver={onDragOver}
@@ -188,7 +184,6 @@ export default function Train() {
         )}
       </div>
 
-      {/* Header validation */}
       <div className="rounded-2xl border bg-white p-5">
         <div className="text-sm font-semibold mb-3">Header check</div>
         <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(180px,1fr))]">
@@ -216,7 +211,6 @@ export default function Train() {
         )}
       </div>
 
-      {/* Preview table */}
       {preview.headers.length > 0 && (
         <div className="rounded-2xl border bg-white p-5">
           <div className="flex items-center justify-between mb-3">
@@ -251,7 +245,6 @@ export default function Train() {
         </div>
       )}
 
-      {/* Results */}
       {(err || okMsg) && (
         <div className={`rounded-2xl border p-4 ${err ? "bg-red-50 border-red-200 text-red-700" : "bg-green-50 border-green-200 text-green-700"}`}>
           {err || okMsg}
@@ -260,7 +253,6 @@ export default function Train() {
 
       {res?.metrics && (
         <div className="space-y-4">
-          {/* Metric tiles */}
           <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(180px,1fr))]">
             {Object.entries(res.metrics).filter(([k]) => typeof res.metrics[k] === "number").map(([k, v]) => {
               const isPct = ["accuracy", "f1", "precision", "recall", "auc"].includes(k.toLowerCase());
@@ -282,7 +274,6 @@ export default function Train() {
             </div>
           </div>
 
-          {/* Optional confusion matrix if backend returns metrics.cm = [[tn,fp],[fn,tp]] */}
           {Array.isArray(res?.metrics?.cm) && res.metrics.cm.length === 2 && res.metrics.cm[0].length === 2 && (
             <div className="rounded-2xl border bg-white p-5">
               <div className="text-sm font-semibold mb-3">Confusion Matrix</div>
